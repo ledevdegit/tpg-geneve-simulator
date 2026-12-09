@@ -307,7 +307,7 @@ export class TrafficManager {
       for (const o of this.vehicles) {
         if (o === v) continue;
         if (o.edge !== v.edge || o.forward !== v.forward) continue;
-        const gap = (o.t - v.t) * dir;
+        const gap = (o.t - v.t) * (v.forward ? 1 : -1);
         if (gap > 0 && gap < lead) lead = gap - o.len;
       }
       if (lead < 9) stopFor = Math.min(stopFor ?? 999, Math.max(0, lead - 5));

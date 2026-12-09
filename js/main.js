@@ -17,7 +17,7 @@ import { PassengerManager } from './lines/passengers.js';
 import { VEHICLE_SPECS } from './vehicles/specs.js';
 import { buildVehicleModel } from './vehicles/models.js';
 import { Vehicle } from './vehicles/controller.js';
-import { loadCustomModels, getCustomByCategory } from './vehicles/custom.js';
+import { loadCustomModels, getCustomByCategory, getCustomModel } from './vehicles/custom.js';
 import { CameraManager } from './cameras.js';
 import { InputManager } from './input.js';
 import { AudioManager } from './audio.js';

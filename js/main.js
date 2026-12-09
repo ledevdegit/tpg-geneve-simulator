@@ -84,6 +84,7 @@ class Game {
     this.applySettings();
     this.ui.showScreen('menu');
     this.state = 'menu';
+    window.__gameBooted = true;
 
     this.clock = new THREE.Clock();
     this.loop();

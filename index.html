@@ -202,6 +202,40 @@
 
   <div id="credit-corner">© OpenStreetMap contributors · © Swisstopo</div>
 
+  <script>
+    (function () {
+      function showFatal(msg) {
+        var el = document.getElementById('loading-status');
+        var bar = document.getElementById('loading-bar');
+        if (el) {
+          el.innerHTML = msg;
+          el.style.color = '#ff8f8f';
+        }
+        if (bar) bar.style.width = '100%';
+      }
+      window.__gameBooted = false;
+      window.addEventListener('error', function (e) {
+        if (!window.__gameBooted && e && e.message && document.getElementById('screen-loading').classList.contains('visible')) {
+          showFatal('Erreur de chargement : ' + e.message);
+        }
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        if (!window.__gameBooted && e && e.reason) {
+          showFatal('Erreur de chargement : ' + (e.reason.message || e.reason));
+        }
+      });
+      if (location.protocol === 'file:') {
+        showFatal('Vous avez ouvert le fichier téléchargé en double-cliquant : les navigateurs bloquent le jeu dans ce cas.<br><br>Jouez plutôt en ligne : <a style="color:#d84fa0" href="https://ledevdegit.github.io/tpg-geneve-simulator/">ledevdegit.github.io/tpg-geneve-simulator</a>');
+      } else {
+        setTimeout(function () {
+          if (!window.__gameBooted) {
+            showFatal('Le moteur 3D n\'a pas pu démarrer. Vérifiez votre connexion internet (le jeu charge Three.js et les données OpenStreetMap) et utilisez un navigateur récent (Chrome, Edge, Firefox ou Safari à jour).');
+          }
+        }, 15000);
+      }
+    })();
+  </script>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

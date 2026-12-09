@@ -36,7 +36,7 @@ html, body {
   display: none;
   align-items: center; justify-content: center;
   z-index: 20;
-  background: rgba(0, 0, 0, 0.62);
+  background: #000;
 }
 .screen.visible { display: flex; }
 

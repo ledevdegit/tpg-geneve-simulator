@@ -35,7 +35,8 @@ export class PassengerManager {
 
   setLine(line) {
     this.clear();
-    this.line = line;
+    this.line = line || null;
+    if (!line || !line.stops) return;
     for (const stop of line.stops) {
       const waiting = 1 + Math.floor(Math.random() * 5);
       const crowd = { stop, people: [], spawnTimer: 0 };

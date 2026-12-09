@@ -23,10 +23,6 @@ jobs:
     steps:
       - name: Recuperer le depot
         uses: actions/checkout@v4
-      - name: Activer GitHub Pages
-        uses: actions/configure-pages@v4
-        with:
-          enablement: true
       - name: Preparer le site
         run: rm -rf .git
       - name: Publier le site

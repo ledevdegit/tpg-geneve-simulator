@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPG Genève Simulator</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Écran de chargement -->
+  <div id="screen-loading" class="screen visible">
+    <div class="loading-box">
+      <div class="logo-tpg">tpg<span class="logo-sub">&nbsp;Genève Simulator</span></div>
+      <div id="loading-status">Initialisation…</div>
+      <div class="progress-track"><div id="loading-bar" class="progress-bar"></div></div>
+      <div id="loading-detail" class="loading-detail"></div>
+    </div>
+  </div>
+
+  <!-- Menu principal -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-box">
+      <div class="logo-tpg big">tpg<span class="logo-sub">&nbsp;Genève Simulator</span></div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="menu-btn primary">Conduire</button>
+        <button id="btn-garage" class="menu-btn">Garage</button>
+        <button id="btn-lines" class="menu-btn">Lignes TPG</button>
+        <button id="btn-map" class="menu-btn">Carte de Genève</button>
+        <button id="btn-settings" class="menu-btn">Réglages</button>
+        <button id="btn-help" class="menu-btn">Commandes</button>
+      </div>
+      <div class="menu-credits">
+        Données © contributeurs OpenStreetMap (ODbL) · Relief © Swisstopo · Simulateur non officiel, sans affiliation aux TPG
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage -->
+  <div id="screen-garage" class="screen">
+    <div class="panel">
+      <div class="panel-head"><h2>Garage — parc TPG</h2><button class="close-btn" data-close="garage">✕</button></div>
+      <div id="garage-list" class="card-list"></div>
+      <div id="garage-detail" class="panel-foot"></div>
+    </div>
+  </div>
+
+  <!-- Lignes -->
+  <div id="screen-lines" class="screen">
+    <div class="panel">
+      <div class="panel-head"><h2>Lignes TPG</h2><button class="close-btn" data-close="lines">✕</button></div>
+      <div id="lines-list" class="card-list"></div>
+      <div class="panel-foot" id="lines-foot"></div>
+    </div>
+  </div>
+
+  <!-- Carte -->
+  <div id="screen-map" class="screen">
+    <div class="panel map-panel">
+      <div class="panel-head"><h2>Carte de Genève</h2><button class="close-btn" data-close="map">✕</button></div>
+      <canvas id="map-canvas" width="900" height="900"></canvas>
+      <div class="panel-foot" id="map-legend">
+        <span class="lg lg-water">Lac Léman / Rhône / Arve</span>
+        <span class="lg lg-green">Parcs</span>
+        <span class="lg lg-road">Routes</span>
+        <span class="lg lg-rail">Rail / tram</span>
+        <span class="lg lg-stop">Arrêts TPG</span>
+        <span class="lg lg-player">Vous</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Réglages -->
+  <div id="screen-settings" class="screen">
+    <div class="panel">
+      <div class="panel-head"><h2>Réglages</h2><button class="close-btn" data-close="settings">✕</button></div>
+      <div class="settings-body">
+        <label>Qualité graphique
+          <select id="set-quality">
+            <option value="low">Basse</option>
+            <option value="medium">Moyenne</option>
+            <option value="high" selected>Haute</option>
+          </select>
+        </label>
+        <label>Ombres
+          <input type="checkbox" id="set-shadows" checked>
+        </label>
+        <label>Distance d'affichage
+          <select id="set-draw">
+            <option value="400">Courte (400 m)</option>
+            <option value="700" selected>Normale (700 m)</option>
+            <option value="1200">Loin (1200 m)</option>
+          </select>
+        </label>
+        <label>Densité du trafic
+          <select id="set-traffic">
+            <option value="20">Faible</option>
+            <option value="45" selected>Normale</option>
+            <option value="80">Dense</option>
+          </select>
+        </label>
+        <label>Piétons
+          <select id="set-peds">
+            <option value="0">Aucun</option>
+            <option value="40" selected>Normaux</option>
+            <option value="90">Nombreux</option>
+          </select>
+        </label>
+        <label>Météo
+          <select id="set-weather">
+            <option value="clear" selected>Dégagé</option>
+            <option value="cloudy">Nuageux</option>
+            <option value="rain">Pluie</option>
+            <option value="fog">Brouillard</option>
+          </select>
+        </label>
+        <label>Heure de départ <input type="time" id="set-time" value="09:30"></label>
+        <label>Vitesse du temps
+          <select id="set-timescale">
+            <option value="1">Temps réel</option>
+            <option value="60" selected>60×</option>
+            <option value="300">300×</option>
+          </select>
+        </label>
+        <label>Sons
+          <input type="checkbox" id="set-sound" checked>
+        </label>
+      </div>
+      <div class="panel-foot"><button id="settings-apply" class="menu-btn primary small">Appliquer</button></div>
+    </div>
+  </div>
+
+  <!-- Commandes -->
+  <div id="screen-help" class="screen">
+    <div class="panel">
+      <div class="panel-head"><h2>Commandes</h2><button class="close-btn" data-close="help">✕</button></div>
+      <table class="help-table">
+        <tr><td>Z / ↑ (ou W en QWERTY)</td><td>Accélérer</td></tr>
+        <tr><td>S / ↓</td><td>Freiner / reculer</td></tr>
+        <tr><td>Q / ← (ou A en QWERTY)</td><td>Tourner à gauche</td></tr>
+        <tr><td>D / →</td><td>Tourner à droite</td></tr>
+        <tr><td>E</td><td>Ouvrir / fermer les portes</td></tr>
+        <tr><td>F</td><td>Changer de caméra</td></tr>
+        <tr><td>C</td><td>Entrer / sortir de la cabine</td></tr>
+        <tr><td>H</td><td>Klaxon</td></tr>
+        <tr><td>M</td><td>Carte</td></tr>
+        <tr><td>Échap</td><td>Menu pause</td></tr>
+        <tr><td>Souris (glisser)</td><td>Orienter la vue libre</td></tr>
+        <tr><td>Molette</td><td>Zoom caméra extérieure</td></tr>
+      </table>
+      <div class="panel-foot">Compatible AZERTY et QWERTY (touches physiques + flèches).</div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="screen-pause" class="screen">
+    <div class="menu-box small">
+      <h2 class="pause-title">Pause</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="menu-btn primary">Reprendre</button>
+        <button id="btn-pause-map" class="menu-btn">Carte</button>
+        <button id="btn-pause-settings" class="menu-btn">Réglages</button>
+        <button id="btn-quit" class="menu-btn">Quitter au menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD en conduite -->
+  <div id="hud" class="hidden">
+    <div id="hud-linebox">
+      <div id="hud-line-number">—</div>
+      <div id="hud-destination">—</div>
+    </div>
+    <div id="hud-speedo">
+      <div id="hud-speed">0</div>
+      <div class="speed-unit">km/h</div>
+      <div id="hud-doors" class="doors-closed">PORTES FERMÉES</div>
+    </div>
+    <div id="hud-info">
+      <div id="hud-next-stop">Prochain arrêt : —</div>
+      <div id="hud-passengers">Passagers : 0</div>
+      <div id="hud-clock">09:30</div>
+      <div id="hud-weather">☀ Dégagé</div>
+    </div>
+    <div id="hud-message"></div>
+    <div id="hud-schedule" class="hidden">
+      <div class="sched-head" id="sched-title">Horaires</div>
+      <table id="sched-table"></table>
+    </div>
+    <button id="btn-pause" title="Pause (Échap)">⏸</button>
+    <button id="btn-schedule" title="Horaires (T)">🕐</button>
+  </div>
+
+  <div id="credit-corner">© OpenStreetMap contributors · © Swisstopo</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

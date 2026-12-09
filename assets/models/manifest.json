@@ -1,0 +1,25 @@
+{
+  "$comment": "Modèles 3D personnalisés. Déposez vos fichiers GLB/GLTF/OBJ dans ce dossier et référencez-les ici. Le jeu les remplace automatiquement par les modèles procéduraux. Champs : id (identifiant), category (type d'objet), file (nom du fichier), scale, yOffset (décalage vertical en mètres), yaw (rotation en degrés).",
+  "vehicles": [
+    {
+      "id": "bus",
+      "category": "vehicle-bus",
+      "file": "bus.glb",
+      "scale": 1.0,
+      "yOffset": 0,
+      "yaw": 0,
+      "$note": "Orientation attendue : le véhicule regarde +Z, l'avant vers +Z."
+    }
+  ],
+  "furniture": [
+    {
+      "id": "stop-shelter",
+      "category": "stop-shelter",
+      "file": "abribus.glb",
+      "scale": 1.0,
+      "yOffset": 0,
+      "yaw": 0
+    }
+  ],
+  "stations": []
+}

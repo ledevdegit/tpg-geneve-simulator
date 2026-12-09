@@ -218,30 +218,38 @@ class Game {
   }
 
   startService() {
-    const line = this.ui.resolveSelectedLine();
-    const wantsTram = this.ui.selectedVehicle === 'tram';
-    let specId = this.ui.selectedVehicle;
-    let activeLine = line;
+    try {
+      const line = this.ui.resolveSelectedLine();
+      const wantsTram = this.ui.selectedVehicle === 'tram';
+      let specId = this.ui.selectedVehicle;
+      let activeLine = line;
 
-    if (line && line.vehicle === 'tram') specId = 'tram';
-    if (wantsTram && (!line || line.vehicle !== 'tram')) {
-      activeLine = this.lines.linesFor('tram')[0] || null;
-      specId = 'tram';
-      if (!activeLine) {
-        this.ui.flash('Aucune ligne de tram dans la zone — choisissez un autre véhicule.', 5000);
-        return;
+      if (line && line.vehicle === 'tram') specId = 'tram';
+      if (wantsTram && (!line || line.vehicle !== 'tram')) {
+        activeLine = this.lines.linesFor('tram')[0] || null;
+        specId = 'tram';
+        if (!activeLine) {
+          this.ui.flash('Aucune ligne de tram dans la zone — choisissez un autre véhicule.', 5000);
+          return;
+        }
+      }
+      if (line && ['bus', 'trolley'].includes(line.vehicle) && specId === 'tram') {
+        specId = 'bus';
+      }
+
+      this.spawnPlayer(specId, activeLine);
+      this.ui.hideScreens();
+      this.ui.setHUDVisible(true);
+      this.state = 'driving';
+      this.cams.setMode('chase');
+      this.audio.startEngine();
+    } catch (err) {
+      console.error('Impossible de lancer la conduite :', err);
+      this.ui.showScreen('menu');
+      if (window.__showFatalError) {
+        window.__showFatalError('Impossible de lancer la conduite : ' + (err && err.message ? err.message : err) + '<br><small>Recopiez ce message pour le signaler.</small>');
       }
     }
-    if (line && ['bus', 'trolley'].includes(line.vehicle) && specId === 'tram') {
-      specId = 'bus';
-    }
-
-    this.spawnPlayer(specId, activeLine);
-    this.ui.hideScreens();
-    this.ui.setHUDVisible(true);
-    this.state = 'driving';
-    this.cams.setMode('chase');
-    this.audio.startEngine();
   }
 
   spawnPlayer(specId, line) {
@@ -423,8 +431,9 @@ class Game {
 
   loop() {
     requestAnimationFrame(() => this.loop());
-    const dt = Math.min(0.05, this.clock.getDelta());
-    const time = this.clock.elapsedTime;
+    try {
+      const dt = Math.min(0.05, this.clock.getDelta());
+      const time = this.clock.elapsedTime;
 
     const driving = this.state === 'driving' && this.player;
 
@@ -465,6 +474,13 @@ class Game {
     }
 
     this.renderer.render(this.scene, this.camera);
+    } catch (err) {
+      console.error('Erreur dans la boucle de jeu :', err);
+      if (window.__showFatalError && !window.__loopErrorShown) {
+        window.__loopErrorShown = true;
+        window.__showFatalError('Erreur pendant le jeu : ' + (err && err.message ? err.message : err) + '<br><small>Recopiez ce message pour le signaler.</small>');
+      }
+    }
   }
 
   updatePassengers(dt) {

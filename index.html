@@ -212,16 +212,31 @@
           el.style.color = '#ff8f8f';
         }
         if (bar) bar.style.width = '100%';
+        var box = document.getElementById('fatal-box');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'fatal-box';
+          box.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:999;max-width:86vw;padding:14px 22px;border-radius:14px;background:#3a0d1e;color:#ffd7d7;border:1px solid #ff8f8f;font:14px "Segoe UI",sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6);';
+          (document.body || document.documentElement).appendChild(box);
+        }
+        box.innerHTML = msg;
+        if (!window.__gameBooted) {
+          var loading = document.getElementById('screen-loading');
+          if (loading) loading.classList.add('visible');
+        }
       }
+      window.__showFatalError = showFatal;
       window.__gameBooted = false;
       window.addEventListener('error', function (e) {
-        if (!window.__gameBooted && e && e.message && document.getElementById('screen-loading').classList.contains('visible')) {
-          showFatal('Erreur de chargement : ' + e.message);
+        if (e && e.message && !window.__gameErrorShown) {
+          window.__gameErrorShown = true;
+          showFatal('Erreur : ' + e.message + '<br><small>Recopiez ce message pour le signaler.</small>');
         }
       });
       window.addEventListener('unhandledrejection', function (e) {
-        if (!window.__gameBooted && e && e.reason) {
-          showFatal('Erreur de chargement : ' + (e.reason.message || e.reason));
+        if (e && e.reason && !window.__gameErrorShown) {
+          window.__gameErrorShown = true;
+          showFatal('Erreur : ' + (e.reason.message || e.reason) + '<br><small>Recopiez ce message pour le signaler.</small>');
         }
       });
       if (location.protocol === 'file:') {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { TPG } from '../config.js';
-import { createTextTexture } from './materials.js';
-import { dist2D } from '../geo.js';
+import { TPG } from '../config.js?v=7';
+import { createTextTexture } from './materials.js?v=7';
+import { dist2D } from '../geo.js?v=7';
 
 export function buildStopFurniture(scene, stops, materials, customModel = null) {
   const group = new THREE.Group();

@@ -1,5 +1,5 @@
-import { dist2D, polylineLength, pointAtDistance, projectOnPath } from '../geo.js';
-import { normalizeName } from '../data/osm.js';
+import { dist2D, polylineLength, pointAtDistance, projectOnPath } from '../geo.js?v=7';
+import { normalizeName } from '../data/osm.js?v=7';
 
 export class Line {
   constructor(def) {

@@ -1,6 +1,6 @@
-import { VEHICLE_SPECS } from './vehicles/specs.js';
-import { ZONE } from './config.js';
-import { latLonToWorld } from './geo.js';
+import { VEHICLE_SPECS } from './vehicles/specs.js?v=7';
+import { ZONE } from './config.js?v=7';
+import { latLonToWorld } from './geo.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 

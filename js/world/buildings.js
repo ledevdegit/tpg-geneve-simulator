@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { latLonToWorld } from '../geo.js';
+import { latLonToWorld } from '../geo.js?v=7';
 
 const TINTS = [
   [0.92, 0.9, 0.86], [0.88, 0.86, 0.82], [0.8, 0.78, 0.74],

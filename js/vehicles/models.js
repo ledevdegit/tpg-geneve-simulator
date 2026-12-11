@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TPG } from '../config.js';
-import { createTextTexture } from '../world/materials.js';
+import { TPG } from '../config.js?v=7';
+import { createTextTexture } from '../world/materials.js?v=7';
 
 const bodyMat = () => new THREE.MeshStandardMaterial({ color: TPG.white, roughness: 0.35, metalness: 0.15 });
 const violetMat = () => new THREE.MeshStandardMaterial({ color: TPG.violet, roughness: 0.45, metalness: 0.1 });

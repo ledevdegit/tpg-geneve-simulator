@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TPG } from '../config.js';
+import { TPG } from '../config.js?v=7';
 
 function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');

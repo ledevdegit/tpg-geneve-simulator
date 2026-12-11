@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ribbonGeometry, offsetPolyline } from './roads.js';
+import { ribbonGeometry, offsetPolyline } from './roads.js?v=7';
 
 export function buildRails(scene, osm, materials) {
   const group = new THREE.Group();

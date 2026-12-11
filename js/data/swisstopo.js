@@ -1,5 +1,5 @@
-import { ZONE, GENEVA_ALTITUDE } from '../config.js';
-import { worldToLatLon } from '../geo.js';
+import { ZONE, GENEVA_ALTITUDE } from '../config.js?v=7';
+import { worldToLatLon } from '../geo.js?v=7';
 
 function wgs84ToLv95(lat, lon) {
   const phi = (lat * 3600 - 169028.66) / 10000;

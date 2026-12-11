@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAR_ROAD_TYPES } from '../config.js';
+import { CAR_ROAD_TYPES } from '../config.js?v=7';
 
 function key(x, z) {
   return x.toFixed(2) + ',' + z.toFixed(2);

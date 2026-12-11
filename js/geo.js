@@ -1,4 +1,4 @@
-import { ORIGIN } from './config.js';
+import { ORIGIN } from './config.js?v=7';
 
 const M_PER_DEG_LAT = 111320;
 const M_PER_DEG_LON = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180);

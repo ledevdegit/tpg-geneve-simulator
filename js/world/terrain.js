@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { ZONE } from '../config.js';
-import { latLonToWorld } from '../geo.js';
+import { ZONE } from '../config.js?v=7';
+import { latLonToWorld } from '../geo.js?v=7';
 
 export function buildTerrain(scene, osm, sampler, materials, size) {
   const group = new THREE.Group();

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ribbonGeometry } from './roads.js';
-import { createNoiseNormalMap } from './materials.js';
-import { clipPolygonToRect } from '../geo.js';
-import { ZONE } from '../config.js';
+import { ribbonGeometry } from './roads.js?v=7';
+import { createNoiseNormalMap } from './materials.js?v=7';
+import { clipPolygonToRect } from '../geo.js?v=7';
+import { ZONE } from '../config.js?v=7';
 
 const M_LAT = 111320;
 const M_LON = 111320 * Math.cos(((ZONE.south + ZONE.north) / 2) * Math.PI / 180);

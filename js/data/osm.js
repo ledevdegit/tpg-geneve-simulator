@@ -1,5 +1,5 @@
-import { OVERPASS_ENDPOINTS, ZONE, ORIGIN } from '../config.js';
-import { latLonToWorld, clipPolygonToRect, ringArea } from '../geo.js';
+import { OVERPASS_ENDPOINTS, ZONE, ORIGIN } from '../config.js?v=7';
+import { latLonToWorld, clipPolygonToRect, ringArea } from '../geo.js?v=7';
 
 const CACHE_VERSION = 'tpg-osm-v2';
 

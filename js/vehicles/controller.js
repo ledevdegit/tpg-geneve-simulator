@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pointAtDistance, projectOnPath } from '../geo.js';
+import { pointAtDistance, projectOnPath } from '../geo.js?v=7';
 
 export class Vehicle {
   constructor(scene, spec, model, opts = {}) {

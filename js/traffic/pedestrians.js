@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { offsetPolyline } from '../world/roads.js';
+import { offsetPolyline } from '../world/roads.js?v=7';
 
 const SHIRT_COLORS = [0xc23b4e, 0x2e5e8f, 0x3f7a44, 0xd8a038, 0x7a4a8f, 0xd8d8d8, 0x35383e];
 

@@ -1,5 +1,5 @@
-import { latLonToWorld } from '../geo.js';
-import { ZONE } from '../config.js';
+import { latLonToWorld } from '../geo.js?v=7';
+import { ZONE } from '../config.js?v=7';
 
 // Hauteurs réelles des bâtiments — SITG (Système d'information du territoire à Genève)
 // Couche CAD_BATIMENT_HORSOL, open data République et canton de Genève.

@@ -1,6 +1,7 @@
 import { latLonToWorld, worldToLatLon, polylineLength, pointAtDistance, projectOnPath, clipPolygonToRect } from '../js/geo.js';
 import { parseOSM, normalizeName } from '../js/data/osm.js';
 import { Line, LineManager } from '../js/lines/lines.js';
+import { applySitgHeights } from '../js/data/sitg.js';
 
 let failures = 0;
 function check(label, cond) {
@@ -63,5 +64,15 @@ check('description de ligne', mgr.describeLine(line).ref === '1');
 const rev = line.reversed();
 check('ligne inversée : mêmes arrêts', rev.stops.length === 2 && Math.abs(rev.length - line.length) < 1e-6);
 check('horaires générés', line.timetable(5.5, 24.5, 8).length > 100);
+
+// Hauteurs réelles SITG : appariement par centroïde
+const b0 = osm.buildings[0];
+const [bcx, bcz] = (() => { let sx = 0, sz = 0; for (const p of b0.points) { sx += p[0]; sz += p[1]; } return [sx / b0.points.length, sz / b0.points.length]; })();
+const [clat, clon] = worldToLatLon(bcx, bcz);
+const osm2 = { buildings: [{ ...b0, points: b0.points, height: 8 }] };
+const nMatched = applySitgHeights(osm2, [[clon + 0.00001, clat + 0.00001, 42.5]]);
+check('hauteur SITG appliquée au bâtiment proche', nMatched === 1 && Math.abs(osm2.buildings[0].height - 42.5) < 0.01);
+const nFar = applySitgHeights({ buildings: [{ points: b0.points, height: 8 }] }, [[clon + 0.01, clat + 0.01, 30]]);
+check('hauteur SITG ignorée si trop loin', nFar === 0);
 
 process.exit(failures ? 1 : 0);

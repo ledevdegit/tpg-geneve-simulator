@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ZONE, QUALITY_PRESETS, DEFAULT_SETTINGS } from './config.js';
 import { fetchOSM, parseOSM } from './data/osm.js';
+import { updateBuildingHeights } from './data/sitg.js';
 import { TerrainSampler } from './data/swisstopo.js';
 import { createMaterials } from './world/materials.js';
 import { buildTerrain, zoneSizeMeters } from './world/terrain.js';
@@ -101,6 +102,10 @@ class Game {
     await frame();
     this.osm = parseOSM(elements);
     await sampler.init((s) => ui.setLoading(s, '', 0.4));
+
+    ui.setLoading('Hauteurs réelles des bâtiments (SITG)…', 'Open data République et canton de Genève', 0.43);
+    await frame();
+    await updateBuildingHeights(this.osm, (s, d, p) => ui.setLoading(s, d, 0.43 + (p || 0) * 0.02));
 
     const size = zoneSizeMeters();
     ui.setLoading('Modélisation du terrain et des parcs…', '', 0.45);

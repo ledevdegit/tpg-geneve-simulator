@@ -8,6 +8,15 @@
 - © contributeurs d'OpenStreetMap — licence ODbL 1.0
   https://www.openstreetmap.org/copyright
 
+## SITG — Système d'information du territoire à Genève
+- Données : hauteurs réelles des bâtiments (couche cadastrale
+  CAD_BATIMENT_HORSOL, attribut HAUTEUR), requêtée au lancement puis mise en
+  cache locale (IndexedDB).
+- Open data — © République et canton de Genève (SITG)
+  https://sitg.ge.ch/donnees/cad-batiment-horsol
+- En cas d'indisponibilité du service, le jeu conserve les hauteurs estimées
+  issues d'OpenStreetMap.
+
 ## Swisstopo / geo.admin.ch
 - Données : altitudes du terrain (service public d'altitude api3.geo.admin.ch).
 - © Swisstopo — https://www.swisstopo.admin.ch

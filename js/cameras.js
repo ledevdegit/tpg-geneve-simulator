@@ -96,14 +96,18 @@ export class CameraManager {
       );
       this.camera.lookAt(look);
     } else if (this.mode === CAM_CHASE) {
+      // suivi amorti : la caméra "rattrape" le véhicule, la visée glisse en douceur
+      if (!this._look) this._look = new THREE.Vector3(t.x, 1.8, t.z);
       const back = 10 + t.spec.length * 0.45 + (this.orbitDist - 18) * 0.4;
+      const speed = Math.abs(t.speed || 0);
       const desired = new THREE.Vector3(
-        t.x - Math.sin(t.heading) * back,
-        4.5 + t.spec.height * 0.6,
-        t.z - Math.cos(t.heading) * back
+        t.x - Math.sin(t.heading) * (back + speed * 0.35),
+        4.5 + t.spec.height * 0.6 + speed * 0.04,
+        t.z - Math.cos(t.heading) * (back + speed * 0.35)
       );
-      this.camera.position.lerp(desired, Math.min(1, dt * 4));
-      this.camera.lookAt(t.x, 1.8, t.z);
+      this.camera.position.lerp(desired, Math.min(1, dt * 3.2));
+      this._look.lerp(new THREE.Vector3(t.x, 1.8, t.z), Math.min(1, dt * 5));
+      this.camera.lookAt(this._look);
     } else if (this.mode === CAM_EXTERIOR) {
       const cx = t.x + Math.sin(this.orbitYaw) * Math.cos(this.orbitPitch) * this.orbitDist;
       const cz = t.z + Math.cos(this.orbitYaw) * Math.cos(this.orbitPitch) * this.orbitDist;

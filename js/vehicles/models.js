@@ -13,13 +13,61 @@ const rimMat = () => new THREE.MeshStandardMaterial({ color: 0x9a9da3, roughness
 
 function wheel(radius, width) {
   const g = new THREE.Group();
-  const tyre = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 14), tyreMat());
+  const tyre = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 18), tyreMat());
   tyre.rotation.z = Math.PI / 2;
   g.add(tyre);
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, width + 0.02, 10), rimMat());
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.58, radius * 0.58, width + 0.03, 12), rimMat());
   rim.rotation.z = Math.PI / 2;
   g.add(rim);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.16, radius * 0.16, width + 0.07, 8), darkMat());
+  hub.rotation.z = Math.PI / 2;
+  g.add(hub);
+  for (let i = 0; i < 5; i++) {
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(width + 0.05, radius * 0.95, radius * 0.13), darkMat());
+    spoke.rotation.x = (i / 5) * Math.PI;
+    g.add(spoke);
+  }
   return g;
+}
+
+function addBumpers(group, width, length, y = 0.5) {
+  const geo = new THREE.BoxGeometry(width + 0.08, 0.3, 0.16);
+  const f = new THREE.Mesh(geo, darkMat()); f.position.set(0, y, length / 2 + 0.01);
+  const r = new THREE.Mesh(geo, darkMat()); r.position.set(0, y, -length / 2 - 0.01);
+  group.add(f, r);
+}
+
+function addMirrors(group, width, frontZ, y = 2.0) {
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.05), darkMat());
+    arm.position.set(s * (width / 2 + 0.19), y + 0.08, frontZ - 0.3);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.19), darkMat());
+    m.position.set(s * (width / 2 + 0.38), y - 0.12, frontZ - 0.3);
+    group.add(arm, m);
+  }
+}
+
+function addRoofAC(group, width, length, height, z) {
+  const ac = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 0.55, 0.2, Math.min(3.4, length * 0.3)),
+    new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.55, metalness: 0.2 })
+  );
+  ac.position.set(0, height + 0.06, z === undefined ? -length * 0.06 : z);
+  group.add(ac);
+}
+
+function addWindowPillars(group, width, glassY, from, to, skipZs = [], count = 7) {
+  const span = to - from;
+  const pillarGeo = new THREE.BoxGeometry(0.12, 1.18, 0.1);
+  for (let i = 0; i <= count; i++) {
+    const z = from + (i / count) * span;
+    if (skipZs.some(dz => Math.abs(z - dz) < 1.1)) continue;
+    for (const s of [-1, 1]) {
+      const p = new THREE.Mesh(pillarGeo, bodyMat());
+      p.position.set(s * (width / 2 + 0.015), glassY, z);
+      group.add(p);
+    }
+  }
 }
 
 function lightsPair(w, y, z, color, size = 0.16) {
@@ -188,6 +236,11 @@ export function buildBusModel(spec, line, destination) {
   group.add(display);
   group.userData.display = display;
 
+  addBumpers(group, width, length, 0.5);
+  addMirrors(group, width, length / 2, 2.05);
+  addRoofAC(group, width, length, height);
+  addWindowPillars(group, width, 2.0, -length / 2 + 1.0, length / 2 - 1.0, [length * 0.28, -length * 0.1, -length * 0.34], 8);
+
   const sideDisplay = destinationDisplay(width * 0.4, line, destination);
   sideDisplay.position.set(width / 2 + 0.02, 2.2, length * 0.2);
   sideDisplay.rotation.y = Math.PI / 2;
@@ -235,6 +288,11 @@ export function buildArticulatedModel(spec, line, destination) {
   front.add(display);
   group.add(front);
 
+  addBumpers(front, width, frontLen, 0.5);
+  addMirrors(front, width, frontLen / 2, 2.1);
+  addRoofAC(front, width, frontLen, height, frontLen * 0.1);
+  addWindowPillars(front, width, 2.0, -frontLen / 2 + 0.8, frontLen / 2 - 0.8, [frontLen * 0.3, -frontLen * 0.25], 4);
+
   const bellows = new THREE.Mesh(new THREE.BoxGeometry(width - 0.25, 2.3, 1.15), darkMat());
   bellows.position.set(0, 1.6, -frontLen / 2 - 0.45);
   group.add(bellows);
@@ -260,6 +318,12 @@ export function buildArticulatedModel(spec, line, destination) {
   rear.add(tail.left, tail.right);
   addWheelsAt(rear, [[-width / 2 + 0.15, -rearLen * 0.8], [width / 2 - 0.15, -rearLen * 0.8]], 0.52, 0.32);
   group.add(rear);
+
+  const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.3, 0.16), darkMat());
+  rearBumper.position.set(0, 0.5, -rearLen - 0.01);
+  rear.add(rearBumper);
+  addRoofAC(rear, width, rearLen, height, -rearLen * 0.4);
+  addWindowPillars(rear, width, 2.0, -rearLen + 0.8, -0.8, [-rearLen * 0.15, -rearLen * 0.55], 5);
 
   if (spec.trolley) {
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x30343a, roughness: 0.4, metalness: 0.6 });
@@ -312,6 +376,8 @@ export function buildMinibusModel(spec, line, destination) {
   group.add(display);
   group.userData.display = display;
   buildCab(group, width, length / 2, length);
+  addBumpers(group, width, length, 0.42);
+  addMirrors(group, width, length / 2, height - 0.95);
   group.userData.headlightMat = head.mat;
   group.userData.taillightMat = tail.mat;
   group.userData.driverCam = new THREE.Vector3(-0.6, 1.7, length / 2 - 1.05);
@@ -392,6 +458,11 @@ export function buildTramModel(spec, line, destination) {
   display.position.set(0, 2.95, secLen / 2 + 1.36);
   group.add(display);
   group.userData.display = display;
+
+  addWindowPillars(group, width, 2.05, -(secLen + 0.5) * 2 - secLen / 2 + 0.8, secLen / 2 - 0.8, [], 14);
+  for (let i = 0; i < 3; i++) {
+    addRoofAC(group, width - 0.15, secLen, height, -i * (secLen + 0.5) - secLen * 0.1);
+  }
   group.userData.sections = { front: sections[0], rear: sections[2], jointZ: -(secLen + 0.5) };
   group.userData.headlightMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff2c0, emissiveIntensity: 0 });
   group.userData.taillightMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff3020, emissiveIntensity: 0 });

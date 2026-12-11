@@ -164,3 +164,49 @@ export class TrafficSignalVisuals {
     }
   }
 }
+
+// Passages piétons (zebra) aux abords des carrefours à feux.
+export function buildCrosswalks(scene, graph, materials) {
+  const stripes = [];
+  const seen = new Set();
+  for (const node of graph.junctionsOfSignal) {
+    for (const link of node.out) {
+      const edge = link.edge;
+      if (seen.has(edge.id)) continue;
+      seen.add(edge.id);
+      if (edge.length < 22) continue;
+      const pts = edge.points;
+      let dx, dz;
+      if (Math.hypot(pts[0][0] - node.x, pts[0][1] - node.z) < 2) {
+        dx = pts[1][0] - pts[0][0]; dz = pts[1][1] - pts[0][1];
+      } else {
+        dx = pts[pts.length - 2][0] - pts[pts.length - 1][0];
+        dz = pts[pts.length - 2][1] - pts[pts.length - 1][1];
+      }
+      const len = Math.hypot(dx, dz) || 1;
+      dx /= len; dz /= len;
+      const latX = dz, latZ = -dx;
+      const w = Math.max(4, Math.min(edge.width || 7, 12));
+      const cx = node.x + dx * 9, cz = node.z + dz * 9;
+      const heading = Math.atan2(dx, dz);
+      for (let s = -w / 2 + 0.5; s <= w / 2 - 0.5; s += 0.95) {
+        stripes.push({ x: cx + latX * s, z: cz + latZ * s, heading });
+      }
+    }
+  }
+  if (!stripes.length) return 0;
+
+  const geo = new THREE.BoxGeometry(0.5, 0.02, 2.6);
+  const mesh = new THREE.InstancedMesh(geo, materials.marking, stripes.length);
+  const dummy = new THREE.Object3D();
+  stripes.forEach((st, i) => {
+    dummy.position.set(st.x, 0.11, st.z);
+    dummy.rotation.set(0, st.heading, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return stripes.length;
+}

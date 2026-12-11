@@ -9,7 +9,7 @@ import { buildRoads } from './world/roads.js';
 import { buildBuildings } from './world/buildings.js';
 import { buildWater, updateWater } from './world/water.js';
 import { buildRails, buildCatenary } from './world/rail.js';
-import { buildStopFurniture, buildStreetLamps, TrafficSignalVisuals } from './world/furniture.js';
+import { buildStopFurniture, buildStreetLamps, buildCrosswalks, TrafficSignalVisuals } from './world/furniture.js';
 import { SkySystem } from './world/sky.js';
 import { LaneGraph, TrafficManager, attachSignalsToGraph } from './traffic/traffic.js';
 import { PedestrianManager } from './traffic/pedestrians.js';
@@ -149,6 +149,7 @@ class Game {
     await frame();
     this.graph = new LaneGraph(this.osm);
     attachSignalsToGraph(this.graph, this.osm.signals);
+    buildCrosswalks(this.scene, this.graph, this.materials);
     this.traffic = new TrafficManager(this.scene, this.osm, this.graph, this.osm.signals);
     this.traffic.setCount(this.settings.trafficCount);
     this.pedestrians = new PedestrianManager(this.scene, this.osm);

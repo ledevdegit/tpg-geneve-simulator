@@ -33,51 +33,58 @@ export async function fetchOSM(onStatus = () => {}) {
     }
   }
 
-  const body = queryBody();
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      onStatus(`Téléchargement des données OpenStreetMap (${new URL(endpoint).host})…`);
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(body),
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (!json.elements || !json.elements.length) throw new Error('Réponse vide');
-      if (db) {
-        try {
-          const tx = db.transaction('data', 'readwrite');
-          tx.objectStore('data').put({ zone: ZONE, elements: json.elements }, CACHE_VERSION);
-        } catch { /* cache plein : on continue sans cache */ }
+  const elements = [];
+  const queries = buildQueries();
+  const labels = [
+    'bâtiments', 'routes', 'rails et cours d\'eau', 'parcs', 'transports publics',
+  ];
+  for (let qi = 0; qi < queries.length; qi++) {
+    let ok = false;
+    let lastErr = null;
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      try {
+        onStatus(`Téléchargement des données OpenStreetMap — ${labels[qi]} (${new URL(endpoint).host})…`);
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          body: 'data=' + encodeURIComponent(queries[qi]),
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.elements) throw new Error('Réponse vide');
+        elements.push(...json.elements);
+        ok = true;
+        break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`Overpass ${endpoint} échoué :`, err);
       }
-      return json.elements;
-    } catch (err) {
-      console.warn(`Overpass ${endpoint} échoué :`, err);
     }
+    if (!ok) throw new Error(
+      'Impossible de télécharger les données OpenStreetMap (' + (lastErr && lastErr.message ? lastErr.message : 'réseau') + '). Vérifiez votre connexion internet puis rechargez la page.'
+    );
   }
-  throw new Error(
-    'Impossible de télécharger les données OpenStreetMap. Vérifiez votre connexion internet puis rechargez la page.'
-  );
+  if (!elements.length) throw new Error('Données OpenStreetMap vides');
+  if (db) {
+    try {
+      const tx = db.transaction('data', 'readwrite');
+      tx.objectStore('data').put({ zone: ZONE, elements }, CACHE_VERSION);
+    } catch { /* cache plein : on continue sans cache */ }
+  }
+  return elements;
 }
 
-function queryBody() {
+// Requêtes découpées : chaque lot reste léger pour les serveurs publics Overpass.
+function buildQueries() {
   const b = `${ZONE.south},${ZONE.west},${ZONE.north},${ZONE.east}`;
-  return `[out:json][timeout:90];
-(
-  way["building"](${b});
-  way["highway"](${b});
-  way["railway"~"^(rail|tram|light_rail|narrow_gauge)$"](${b});
-  way["natural"="water"](${b});
-  way["waterway"](${b});
-  way["leisure"~"^(park|garden|playground|pitch)$"](${b});
-  way["landuse"~"^(grass|forest|meadow|recreation_ground|cemetery)$"](${b});
-  node["highway"="bus_stop"](${b});
-  node["railway"="tram_stop"](${b});
-  node["highway"="traffic_signals"](${b});
-  relation["route"~"^(bus|tram|trolleybus)$"](${b});
-);
-out geom;`;
+  const q = (inner) => `[out:json][timeout:120];\n(\n${inner}\n);\nout geom;`;
+  return [
+    q(`  way["building"](${b});`),
+    q(`  way["highway"](${b});`),
+    q(`  way["railway"~"^(rail|tram|light_rail|narrow_gauge)$"](${b});\n  way["natural"="water"](${b});\n  way["waterway"](${b});`),
+    q(`  way["leisure"~"^(park|garden|playground|pitch)$"](${b});\n  way["landuse"~"^(grass|forest|meadow|recreation_ground|cemetery)$"](${b});`),
+    q(`  node["highway"="bus_stop"](${b});\n  node["railway"="tram_stop"](${b});\n  node["highway"="traffic_signals"](${b});\n  relation["route"~"^(bus|tram|trolleybus)$"](${b});`),
+  ];
 }
 
 const CAR_TYPES = new Set([

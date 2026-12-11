@@ -1,8 +1,8 @@
 export const ZONE = {
-  south: 46.1975,
-  north: 46.2160,
-  west: 6.1330,
-  east: 6.1620,
+  south: 46.1885,
+  north: 46.2255,
+  west: 6.1030,
+  east: 6.1800,
 };
 
 export const ORIGIN = {

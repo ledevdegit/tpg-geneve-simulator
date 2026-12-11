@@ -28,7 +28,10 @@ async function readSitgCache() {
       const tx = db.transaction('data', 'readonly').objectStore('data').get(CACHE_KEY);
       tx.onsuccess = () => {
         const c = tx.result;
-        resolve(c && c.zone && c.list ? c.list : null);
+        const sameZone = c && c.zone &&
+          c.zone.south === ZONE.south && c.zone.north === ZONE.north &&
+          c.zone.west === ZONE.west && c.zone.east === ZONE.east;
+        resolve(sameZone && c.list ? c.list : null);
       };
       tx.onerror = () => resolve(null);
     } catch {

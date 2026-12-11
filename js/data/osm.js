@@ -1,7 +1,7 @@
 import { OVERPASS_ENDPOINTS, ZONE, ORIGIN } from '../config.js';
 import { latLonToWorld, clipPolygonToRect, ringArea } from '../geo.js';
 
-const CACHE_VERSION = 'tpg-osm-v1';
+const CACHE_VERSION = 'tpg-osm-v2';
 
 function openCacheDB() {
   return new Promise((resolve) => {
@@ -24,7 +24,10 @@ export async function fetchOSM(onStatus = () => {}) {
         tx.onerror = () => resolve(null);
       } catch { resolve(null); }
     });
-    if (cached && cached.zone && cached.elements) {
+    const sameZone = cached && cached.zone &&
+      cached.zone.south === ZONE.south && cached.zone.north === ZONE.north &&
+      cached.zone.west === ZONE.west && cached.zone.east === ZONE.east;
+    if (sameZone && cached.elements) {
       onStatus('Données OpenStreetMap chargées depuis le cache local');
       return cached.elements;
     }

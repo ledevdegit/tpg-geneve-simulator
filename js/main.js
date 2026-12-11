@@ -452,6 +452,14 @@ class Game {
       p.nightHint = this.nightHint > 0.5;
       p.lightsOn = p.lightsOn || this.nightHint > 0.6;
       p.update(dt);
+      // limite de la zone jouable : on ne sort pas de la carte
+      const half = zoneSizeMeters() / 2 - 12;
+      if (Math.abs(p.x) > half || Math.abs(p.z) > half) {
+        p.x = Math.max(-half, Math.min(half, p.x));
+        p.z = Math.max(-half, Math.min(half, p.z));
+        p.speed = 0;
+        if (this.state === 'driving') this.ui.flash('Limite de la zone simulée', 2000);
+      }
       this.updateService(dt);
       this.traffic.update(dt);
       this.traffic.setNight(this.nightHint);

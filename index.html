@@ -242,11 +242,14 @@
       if (location.protocol === 'file:') {
         showFatal('Vous avez ouvert le fichier téléchargé en double-cliquant : les navigateurs bloquent le jeu dans ce cas.<br><br>Jouez plutôt en ligne : <a style="color:#d84fa0" href="https://ledevdegit.github.io/tpg-geneve-simulator/">ledevdegit.github.io/tpg-geneve-simulator</a>');
       } else {
-        setTimeout(function () {
-          if (!window.__gameBooted) {
-            showFatal('Le moteur 3D n\'a pas pu démarrer. Vérifiez votre connexion internet (le jeu charge Three.js et les données OpenStreetMap) et utilisez un navigateur récent (Chrome, Edge, Firefox ou Safari à jour).');
+        // Alarme uniquement si le chargement est réellement bloqué (aucun progrès pendant 45 s).
+        window.__bootLastActivity = Date.now();
+        setInterval(function () {
+          if (!window.__gameBooted && window.__bootLastActivity && Date.now() - window.__bootLastActivity > 45000) {
+            window.__bootLastActivity = Date.now(); // on ne prévient qu'une fois par période
+            showFatal('Le chargement semble bloqué depuis un moment. Vérifiez votre connexion internet puis rechargez la page (Ctrl + F5).');
           }
-        }, 15000);
+        }, 5000);
       }
     })();
   </script>

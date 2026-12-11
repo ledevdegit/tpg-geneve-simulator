@@ -101,6 +101,7 @@ export class UI {
     $('loading-status').textContent = status;
     $('loading-detail').textContent = detail;
     if (pct !== null) $('loading-bar').style.width = `${Math.round(pct * 100)}%`;
+    window.__bootLastActivity = Date.now();
   }
 
   renderGarage() {
